@@ -1,0 +1,193 @@
+/* Tema "Caderneta" — minimalista, claro.
+   Papel branco frio, tinta azul-marinho, caneta azul como destaque.
+   Só aparência: nenhuma regra, cálculo ou campo é alterado aqui.
+   Carregado por último no <head>; os seletores com html/#id duplicado vencem estilos injetados depois. */
+
+:root{
+  --papel:#f7f8fa;
+  --superficie:#ffffff;
+  --tinta:#1b2540;
+  --tinta-2:#5a6580;
+  --tinta-3:#8a93a8;
+  --linha:#e3e6ec;
+  --linha-forte:#cfd4de;
+  --caneta:#2345c7;
+  --caneta-suave:#eef1fb;
+  --pago:#1e7a55;
+  --pago-suave:#e8f4ee;
+  --pendente:#9a6412;
+  --pendente-suave:#fbf2e2;
+  --atraso:#c6362f;
+  --atraso-suave:#fcebea;
+  --num:"Bahnschrift","DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;
+  --texto:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  font-family:var(--texto);
+  background:var(--papel);
+  color:var(--tinta);
+  color-scheme:light;
+}
+html body{background:var(--papel);color:var(--tinta);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html body small,html body .muted{color:var(--tinta-2)}
+h1,h2,h3,h4{font-family:var(--num);font-weight:600;letter-spacing:-.01em;color:var(--tinta)}
+html body main h2{font-size:26px;margin:4px 0 6px;letter-spacing:-.015em}
+html body .panel h3{font-size:17px;margin:0 0 14px}
+h4{font-size:15px;margin:18px 0 8px}
+p{max-width:78ch}
+
+/* Estrutura: topo, menu lateral e área de conteúdo */
+html body header{background:var(--papel);border-bottom:1px solid var(--linha);padding:12px clamp(16px,3vw,40px);gap:14px}
+html body header h1{font-size:18px;font-weight:600;color:var(--tinta)}
+html body #menuSwitch{width:38px;height:38px;background:transparent;border:1px solid var(--linha);color:var(--tinta);border-radius:8px;font-size:18px}
+html body #menuSwitch:hover{background:var(--superficie)}
+html body #rail{background:var(--superficie);border-right:1px solid var(--linha);padding:22px 12px}
+html body #rail strong{color:var(--tinta);font-family:var(--num);font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;margin:0 12px 22px}
+/* Marca: monograma BS + nome */
+html body #rail strong.brand{display:flex;align-items:center;gap:11px;margin:0 8px 26px;line-height:1.15}
+html body #rail strong.brand img{flex:none;border-radius:9px}
+html body #rail strong.brand small{display:block;font-family:var(--texto);font-size:12px;font-weight:400;color:var(--tinta-3);margin-top:2px}
+html body header h1{display:flex;align-items:center;gap:9px}
+html body header h1::before{content:"";width:26px;height:26px;flex:none;border-radius:7px;background:url(logo.svg) center/cover}
+@media(min-width:761px){html body:not(.menu-off) header h1{display:none}}
+html body header h1,html body header .primary{white-space:nowrap}
+@media(max-width:460px){
+  html body header h1{font-size:16px}
+  html body header .primary{font-size:0;padding:9px 13px}
+  html body header .primary::after{content:"+ Nova";font-size:14px}
+}
+html body #cloudLogin .entry-brand{display:flex;align-items:center;gap:10px;color:var(--tinta);font-size:16px}
+html body #cloudLogin .entry-brand img{border-radius:8px}
+html body #nav{gap:2px}
+html body #nav details{margin-bottom:6px}
+html body #nav summary{color:var(--tinta-3);font-size:13px;font-weight:600;padding:10px 12px 4px;list-style:none}
+html body #nav summary::-webkit-details-marker{display:none}
+html body #nav summary::before{content:"›";display:inline-block;width:14px;transition:transform .15s}
+html body #nav details[open] summary::before{transform:rotate(90deg)}
+html body #nav button,html body #nav details button{background:transparent;border:0;border-radius:8px;color:var(--tinta);padding:9px 12px 9px 26px;font-size:14px;box-shadow:none}
+html body #nav button:hover{background:var(--papel)}
+html body #nav button.active{background:var(--caneta-suave);color:var(--caneta);font-weight:600;box-shadow:none}
+html body #cloudAccount{color:var(--tinta-2)!important;font-size:12px!important;border-top:1px solid var(--linha);padding:14px 12px 0;margin-top:14px!important;gap:8px!important}
+html body #cloudAccount button{padding:5px 10px;font-size:12px}
+html body main{padding:26px clamp(16px,3vw,40px) 60px;max-width:1280px}
+html body.menu-off main{margin-inline:auto}
+html body #shade:not([hidden]){background:rgba(27,37,64,.28)}
+
+/* Avisos */
+html body .notice{background:var(--superficie);border:1px solid var(--linha);border-left:3px solid var(--caneta);border-radius:8px;color:var(--tinta);padding:11px 14px;font-size:13.5px}
+html body #dbNotice{background:transparent;border:0;padding:0;color:var(--tinta-3);font-size:12.5px;margin-bottom:14px}
+
+/* Painéis: superfície branca, sem sombra */
+html body .panel{background:var(--superficie);border:1px solid var(--linha);border-radius:12px;padding:22px}
+html body .panel+.panel{margin-top:18px}
+html body .cols{gap:18px;margin-top:18px}
+html body .cols>.panel,html body .cols>div>.panel{margin-top:0}
+
+/* Indicadores: uma faixa de extrato com divisórias finas, não cartões soltos */
+html body .cards{display:grid;gap:0;background:var(--superficie);border:1px solid var(--linha);border-radius:12px;overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin:18px 0 22px}
+html body .card{background:var(--superficie);border:0;border-radius:0;padding:18px 20px;color:var(--tinta-2);font-size:13px;box-shadow:1px 0 0 var(--linha),0 1px 0 var(--linha)}
+html body .card[hidden]{display:none!important}
+html body .card span{color:var(--tinta-2)}
+html body .card b{display:block;font-family:var(--num);font-weight:600;font-size:27px;letter-spacing:-.02em;color:var(--tinta);margin-top:6px;font-variant-numeric:tabular-nums}
+html body .card small{display:block;margin-top:4px}
+html body #painel .cards .card:nth-child(1) b{color:var(--pago)}
+html body #painel .cards .card:nth-child(4) b{color:var(--pendente)}
+
+/* Controles */
+html body button{background:var(--superficie);border:1px solid var(--linha-forte);color:var(--tinta);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:500;line-height:1.3;transition:background .12s,border-color .12s}
+html body button:hover{background:var(--papel);border-color:var(--tinta-3)}
+html body button.primary,html body .primary{background:var(--caneta);border-color:var(--caneta);color:#fff}
+html body button.primary:hover{background:#1c39a8;border-color:#1c39a8}
+html body button.danger{background:transparent;border-color:transparent;color:var(--atraso)}
+html body button.danger:hover{background:var(--atraso-suave)}
+html body button:disabled{opacity:.5;cursor:not-allowed}
+html body label{color:var(--tinta-2);font-size:13px;font-weight:500;margin:10px 0 5px}
+html body input,html body select{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha-forte);border-radius:8px;padding:9px 11px;font-size:14px;color-scheme:light}
+html body input[readonly]{background:var(--papel);color:var(--tinta-2)}
+html body input[type=color]{padding:3px;height:40px}
+html body input[type=file]{padding:7px}
+html body :is(button,input,select,summary):focus-visible{outline:2px solid var(--caneta);outline-offset:2px}
+html body #form label:has(+[required])::after{color:var(--atraso)}
+html body #modeloForm{border-top:1px solid var(--linha)}
+html body #modeloNome{color:var(--caneta);font-family:var(--num)}
+html body #lf{border-top:1px solid var(--linha)}
+html body summary{color:var(--caneta);font-weight:500}
+
+html body .toolbar{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),240px));gap:12px 16px;align-items:end}
+
+/* Abas internas como controle segmentado */
+html body .executive-tabs{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:#edf0f5;border-radius:10px;margin:8px 0 20px}
+html body .executive-tabs button{background:transparent;border:1px solid transparent;color:var(--tinta-2);padding:6px 14px;font-size:13.5px;border-radius:7px}
+html body .executive-tabs button:hover{background:transparent;color:var(--tinta)}
+html body .executive-tabs button.active{background:var(--superficie);border-color:var(--linha);color:var(--tinta);font-weight:600}
+html body .panel>.executive-tabs{display:flex}
+
+/* Tabelas no estilo livro-caixa */
+html body table{font-size:13.5px;font-variant-numeric:tabular-nums}
+html body th{color:var(--tinta-3);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--linha-forte);padding:10px;white-space:nowrap}
+html body td{border-bottom:1px solid var(--linha);padding:11px 10px;color:var(--tinta)}
+html body tbody tr:hover,html body #listItems tr:hover{background:#fafbfd}
+html body table button{padding:4px 9px;font-size:12.5px;border-color:var(--linha)}
+html body td:first-child,html body td:last-child{white-space:nowrap}
+html body td:last-child button+button{margin-left:2px}
+html body td small{color:var(--tinta-3)}
+html body .ok,html body .bad,html body .warn{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+html body .ok{color:var(--pago);background:var(--pago-suave)}
+html body .bad{color:var(--atraso);background:var(--atraso-suave)}
+html body .warn{color:var(--pendente);background:var(--pendente-suave)}
+html body p.warn{display:block;border-radius:8px;padding:10px 12px}
+html body .pill{background:var(--papel);border:1px solid var(--linha);color:var(--tinta-2);font-size:12px}
+
+/* Gráficos de barras: cores com significado (verde = entrou, tinta = saiu, âmbar = em aberto, azul = investido/destaque) */
+html body .barrow{font-size:13px;color:var(--tinta-2);gap:12px}
+html body .barrow b{color:var(--tinta);font-variant-numeric:tabular-nums;font-weight:600}
+html body .track,html body .progress,html body [style*="#293b58"]{background:#edf0f5!important;border-radius:99px!important}
+html body .track{height:8px}
+html body .bar,html body .progress span{border-radius:99px!important}
+html body [style*="#00c5ff"]{background:var(--pago)!important}
+html body [style*="#df72b6"],html body [style*="#d000bb"]{background:var(--tinta)!important}
+html body [style*="#ffbd59"]{background:#d9a441!important}
+html body [style*="#ab82ff"],html body [style*="#9747ff"],html body [style*="#0165ff"]{background:var(--caneta)!important}
+html body [style*="#e27c7c"]{background:var(--atraso)!important}
+html body .bucket,html body .reportMonth,html body .projectionRow{border-bottom:1px solid var(--linha)}
+html body .projectionRow small{color:var(--tinta-3)}
+html body .catDrill{background:transparent;border:0;padding:0;color:var(--caneta);text-align:left;font-size:13px}
+html body .catDrill:hover{background:transparent;text-decoration:underline}
+
+/* Cartões de crédito */
+html body .cardTile{background:var(--superficie);border:1px solid var(--linha);border-top:3px solid var(--card-color);border-radius:12px;padding:18px}
+html body .cardTile h3{font-size:18px}
+html body .cardTile p{font-size:13.5px;color:var(--tinta-2)}
+
+/* Guia */
+html body .story .panel{background:var(--papel)}
+
+/* Diálogos */
+html body dialog{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha);border-radius:14px;box-shadow:0 24px 64px rgba(27,37,64,.18)}
+html body dialog::backdrop{background:rgba(27,37,64,.32);backdrop-filter:blur(2px)}
+
+/* Login: caderneta pautada à esquerda, formulário limpo à direita */
+html body #cloudLogin#cloudLogin{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha);border-radius:18px;box-shadow:0 30px 80px rgba(27,37,64,.22);width:min(820px,94vw)}
+html body #cloudLogin#cloudLogin::backdrop{background:var(--papel)}
+html body #cloudLogin .entry-intro{background:var(--papel);border-right:1px solid var(--linha);padding:36px;display:flex;flex-direction:column}
+html body #cloudLogin .entry-brand{color:var(--tinta);font-family:var(--num);font-weight:600;font-size:16px}
+html body #cloudLogin .entry-intro h2{color:var(--tinta);font-size:36px;line-height:1.05;margin:56px 0 14px;letter-spacing:-.025em}
+html body #cloudLogin .entry-intro p,html body #cloudLogin #cloudLoginForm p{color:var(--tinta-2)}
+html body #cloudLogin .entry-art{margin-top:auto;height:104px;border-radius:0;background:
+  linear-gradient(90deg,transparent 26px,rgba(198,54,47,.45) 26px,rgba(198,54,47,.45) 27px,transparent 27px),
+  repeating-linear-gradient(180deg,transparent 0 19px,rgba(35,69,199,.22) 19px 20px)}
+html body #cloudLogin #cloudLoginForm{padding:36px;gap:4px}
+html body #cloudLogin #cloudLoginForm h2{font-size:24px;color:var(--tinta)}
+html body #cloudLogin #cloudLoginForm label{color:var(--tinta-2)}
+html body #cloudLogin #cloudLoginForm input{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha-forte)}
+html body #cloudLogin #cloudLoginForm button{min-height:42px;margin-top:6px}
+html body #cloudLogin #cloudLoginForm #cloudLoginMsg{color:var(--caneta);font-size:13px}
+@media(max-width:620px){html body #cloudLogin .entry-intro{border-right:0;border-bottom:1px solid var(--linha);padding:18px 24px}html body #cloudLogin #cloudLoginForm{padding:24px}}
+
+@media(max-width:760px){
+  html body main h2{font-size:22px}
+  html body .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body .card{padding:14px 14px}
+  html body .card b{font-size:20px}
+  html body .panel{padding:16px}
+  html body #rail{box-shadow:0 20px 50px rgba(27,37,64,.18)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

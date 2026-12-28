@@ -1,0 +1,2 @@
+# Preserva os bytes exatos (o index.html é conferido por SHA-256).
+* -text

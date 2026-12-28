@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Balanço &amp; Saldo">
+  <rect width="64" height="64" rx="14" fill="#1b2540"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M15 13.5V42.5M15 13.5H24.5A7 7 0 0 1 24.5 27.5H15M15 27.5H25.5A7.5 7.5 0 0 1 25.5 42.5H15"/>
+    <path d="M50.5 17.5C49 15 46.5 13.5 43.5 13.5C39.5 13.5 36.8 15.9 36.8 19.9C36.8 23.8 39.6 25.4 43.8 26.9C48.4 28.5 51.2 30.4 51.2 35C51.2 39.6 48.1 42.5 43.6 42.5C40.4 42.5 37.7 41.1 36.2 38.6"/>
+  </g>
+  <g stroke="#7f97f0" stroke-width="2.4" stroke-linecap="round">
+    <path d="M15 48.5H51.2"/>
+    <path d="M15 53H51.2"/>
+  </g>
+</svg>

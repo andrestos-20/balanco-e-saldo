@@ -1,0 +1,10 @@
+# Configuração real do Supabase: fica só no pacote ZIP e no deploy, nunca no Git.
+cloud-config.js
+
+# Backups e exportações com dados financeiros
+backup_financeiro*.json
+movimentacoes*.csv
+relatorio_financeiro*.csv
+comprovantes_*.zip
+*.sqlite3
+*.xlsx
