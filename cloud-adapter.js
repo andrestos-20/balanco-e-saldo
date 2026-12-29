@@ -8,13 +8,63 @@
   const json = value => new Response(JSON.stringify(value), {status:200, headers:{'Content-Type':'application/json'}});
   const readSession = () => { try { return JSON.parse(localStorage.getItem(sessionKey) || 'null'); } catch { return null; } };
   const saveSession = value => { localStorage.setItem(sessionKey, JSON.stringify(value)); activeUser = value?.user || null; };
-  async function authRequest(path, body) {
-    const r = await fetch(cfg.supabaseUrl + '/auth/v1/' + path, {
-      method:'POST', headers:{'Content-Type':'application/json','apikey':cfg.supabaseAnonKey}, body:JSON.stringify(body)
-    });
+  // Mensagens do Supabase Auth em português, pelo código de erro (com reserva pelo texto).
+  const authErrors = {
+    invalid_credentials:'E-mail ou senha incorretos.',
+    email_not_confirmed:'Confirme seu e-mail antes de entrar. Procure a mensagem do Balanço & Saldo na sua caixa de entrada.',
+    user_already_exists:'Já existe uma conta com este e-mail. Entre ou use "Esqueci minha senha".',
+    weak_password:'Senha fraca. Use pelo menos 8 caracteres, com letras e números.',
+    same_password:'A nova senha precisa ser diferente da atual.',
+    over_email_send_rate_limit:'Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos e tente de novo.',
+    over_request_rate_limit:'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.',
+    email_address_invalid:'Informe um e-mail válido.',
+    email_address_not_authorized:'Não foi possível enviar o e-mail para este endereço. Fale com quem administra o Balanço & Saldo.',
+    validation_failed:'Confira o e-mail e a senha informados.',
+    signup_disabled:'O cadastro de novas contas está desativado.',
+    email_provider_disabled:'O cadastro de novas contas está desativado.',
+    user_banned:'Esta conta está bloqueada.',
+    otp_expired:'Este link expirou ou já foi usado. Peça um novo.',
+    session_expired:'Sua sessão expirou. Entre novamente.',
+    session_not_found:'Sua sessão expirou. Entre novamente.',
+    reauthentication_needed:'Por segurança, entre novamente antes de trocar a senha.'
+  };
+  authErrors.email_exists = authErrors.user_already_exists;
+  const authTexts = [[/invalid login credentials/i,'invalid_credentials'],[/email not confirmed/i,'email_not_confirmed'],[/already (been )?registered|already exists/i,'user_already_exists'],[/password should|weak password/i,'weak_password'],[/different from the old/i,'same_password'],[/rate limit|security purposes|too many/i,'over_request_rate_limit'],[/invalid.*email|unable to validate email/i,'email_address_invalid'],[/expired|invalid.*(link|token)/i,'otp_expired']];
+  function authMessage(data) {
+    const code = data?.error_code || data?.code;
+    if (authErrors[code]) return authErrors[code];
+    const text = String(data?.msg || data?.message || data?.error_description || data?.error || '');
+    for (const [re, key] of authTexts) if (re.test(text)) return authErrors[key];
+    return 'Não foi possível concluir agora. Tente de novo em instantes.';
+  }
+  const returnUrl = () => location.origin + location.pathname;
+  async function authRequest(path, body, {method='POST', token} = {}) {
+    let r;
+    try {
+      r = await fetch(cfg.supabaseUrl + '/auth/v1/' + path, {
+        method, headers:{'Content-Type':'application/json','apikey':cfg.supabaseAnonKey, ...(token ? {Authorization:'Bearer ' + token} : {})},
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
     const data = await r.json().catch(()=>({}));
-    if (!r.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'Falha na autenticação.');
+    if (!r.ok) throw new Error(authMessage(data));
     return data;
+  }
+  // Volta de um link enviado por e-mail (confirmação de conta ou recuperação de senha).
+  // O Supabase devolve os dados no fragmento (#) da URL; o token é conferido no servidor
+  // antes de virar sessão, e o fragmento é apagado da barra de endereço.
+  async function readEmailLink() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('access_token') && !h.has('error') && !h.has('error_code')) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!h.has('access_token')) return {error: authMessage({error_code:h.get('error_code'), error_description:h.get('error_description')})};
+    const token = h.get('access_token');
+    try {
+      const user = await authRequest('user', undefined, {method:'GET', token});
+      saveSession({access_token:token, refresh_token:h.get('refresh_token'), token_type:'bearer', user,
+        expires_at:Number(h.get('expires_at')) || Math.floor(Date.now()/1000) + Number(h.get('expires_in') || 3600)});
+      return {type: h.get('type') || ''};
+    } catch (err) { return {error: err.message}; }
   }
   async function currentSession() {
     let s = readSession();
@@ -44,10 +94,21 @@
     dlg = document.createElement('dialog'); dlg.id='cloudLogin';
     dlg.setAttribute('aria-labelledby','loginTitle');
     dlg.innerHTML = `<div class="entry-layout"><section class="entry-intro"><span class="entry-brand"><img src="logo.svg" alt="" width="30" height="30">Balanço &amp; Saldo</span><h2>Seu mês em perspectiva.</h2><p>Acompanhe o que entrou, o que falta pagar e os planos que vocês querem realizar juntos.</p><div class="entry-art" aria-hidden="true"></div></section>
-    <form id="cloudLoginForm"><h2 id="loginTitle">Entrar</h2><p>Use seu e-mail para acessar sua conta.</p>
+    <form id="cloudLoginForm"><h2 id="loginTitle">Entrar</h2><p id="cloudLoginHint">Use seu e-mail para acessar sua conta.</p>
+    <div data-view="entrar">
     <label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" required>
     <label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required>
-    <p id="cloudLoginMsg" role="status"></p><button id="cloudSignIn" class="primary" type="submit">Entrar</button><button id="cloudSignUp" type="button">Criar conta</button></form></div>`;
+    <button id="cloudForgot" class="entry-link" type="button">Esqueci minha senha</button>
+    </div>
+    <div data-view="recuperar" hidden>
+    <label for="cloudRecoverEmail">E-mail da conta</label><input id="cloudRecoverEmail" type="email" autocomplete="username">
+    </div>
+    <div data-view="nova" hidden>
+    <label for="cloudNewPassword">Nova senha</label><input id="cloudNewPassword" type="password" autocomplete="new-password" minlength="8">
+    <label for="cloudNewPassword2">Repita a nova senha</label><input id="cloudNewPassword2" type="password" autocomplete="new-password" minlength="8">
+    </div>
+    <p id="cloudLoginMsg" role="status"></p>
+    <button id="cloudSignIn" class="primary" type="submit">Entrar</button><button id="cloudSignUp" type="button">Criar conta</button></form></div>`;
     const style=document.createElement('style');style.textContent=`
     #cloudLogin{padding:0;width:min(780px,94vw);max-height:94dvh;border:1px solid #35525b;border-radius:22px;background:#101d2b;color:#eff7fa}
     #cloudLogin::backdrop{background:#08111bf5} .entry-layout{display:grid;grid-template-columns:.9fr 1fr}
@@ -59,28 +120,65 @@
     dlg.addEventListener('cancel',e=>e.preventDefault());
     document.body.append(dlg);
     const form=dlg.querySelector('#cloudLoginForm'), msg=dlg.querySelector('#cloudLoginMsg');
+    const $l=sel=>dlg.querySelector(sel), title=$l('#loginTitle'), hint=$l('#cloudLoginHint'), main=$l('#cloudSignIn'), alt=$l('#cloudSignUp');
+    const views={
+      entrar:{title:'Entrar', hint:'Use seu e-mail para acessar sua conta.', main:'Entrar', alt:'Criar conta'},
+      recuperar:{title:'Recuperar senha', hint:'Informe o e-mail da conta. Enviaremos um link para você criar uma nova senha.', main:'Enviar link', alt:'Voltar'},
+      nova:{title:'Nova senha', hint:'Crie uma senha com pelo menos 8 caracteres, com letras e números.', main:'Salvar nova senha', alt:null}
+    };
+    let view='entrar';
+    function show(name, text=''){
+      view=name; const v=views[name];
+      dlg.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==name;el.querySelectorAll('input').forEach(i=>i.required=el.dataset.view===name);});
+      title.textContent=v.title; hint.textContent=v.hint; main.textContent=v.main;
+      alt.hidden=!v.alt; if(v.alt)alt.textContent=v.alt; msg.textContent=text;
+      dlg.querySelector('[data-view="'+name+'"] input')?.focus();
+    }
+    dlg.showView=show;
+    const enter=data=>{saveSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)});dlg.close();if(loginWaiter){loginWaiter(true);loginWaiter=null;}};
+    $l('#cloudForgot').addEventListener('click',()=>{$l('#cloudRecoverEmail').value=$l('#cloudEmail').value.trim();show('recuperar');});
     form.addEventListener('submit',async e=>{
-      e.preventDefault(); const btn=dlg.querySelector('#cloudSignIn'); btn.disabled=true; msg.textContent='Conectando…';
-      try { const data=await authRequest('token?grant_type=password',{email:dlg.querySelector('#cloudEmail').value.trim(),password:dlg.querySelector('#cloudPassword').value});
-        saveSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)}); dlg.close(); if(loginWaiter){loginWaiter(true);loginWaiter=null;}
-      } catch(err){msg.textContent=err.message;} finally{btn.disabled=false;}
+      e.preventDefault(); main.disabled=true;
+      try {
+        if(view==='entrar'){
+          msg.textContent='Conectando…';
+          enter(await authRequest('token?grant_type=password',{email:$l('#cloudEmail').value.trim(),password:$l('#cloudPassword').value}));
+        } else if(view==='recuperar'){
+          msg.textContent='Enviando…';
+          await authRequest('recover?redirect_to='+encodeURIComponent(returnUrl()),{email:$l('#cloudRecoverEmail').value.trim()});
+          msg.textContent='Se houver uma conta com este e-mail, o link chega em alguns minutos. Confira também a caixa de spam.';
+        } else {
+          const p1=$l('#cloudNewPassword').value, p2=$l('#cloudNewPassword2').value;
+          if(p1.length<8||!/[a-z]/i.test(p1)||!/\d/.test(p1)){msg.textContent=views.nova.hint;return;}
+          if(p1!==p2){msg.textContent='As duas senhas não são iguais.';return;}
+          msg.textContent='Salvando…';
+          const s=readSession(); if(!s?.access_token)throw new Error('Este link expirou ou já foi usado. Peça um novo.');
+          const user=await authRequest('user',{password:p1},{method:'PUT',token:s.access_token});
+          saveSession({...s,user}); dlg.close(); if(loginWaiter){loginWaiter(true);loginWaiter=null;}
+        }
+      } catch(err){msg.textContent=err.message;} finally{main.disabled=false;}
     });
-    dlg.querySelector('#cloudSignUp').addEventListener('click',async()=>{
-      const email=dlg.querySelector('#cloudEmail').value.trim(),password=dlg.querySelector('#cloudPassword').value,btn=dlg.querySelector('#cloudSignUp');
-      if(!email||password.length<6){msg.textContent='Informe o e-mail e uma senha com pelo menos 6 caracteres.';return;}
-      btn.disabled=true;msg.textContent='Criando conta…';
-      try { const data=await authRequest('signup',{email,password});
-        if(data.access_token){saveSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)});dlg.close();if(loginWaiter){loginWaiter(true);loginWaiter=null;}}
-        else msg.textContent='Conta criada. Confirme o e-mail recebido e depois entre aqui.';
-      } catch(err){msg.textContent=err.message;} finally{btn.disabled=false;}
+    alt.addEventListener('click',async()=>{
+      if(view==='recuperar'){show('entrar');return;}
+      const email=$l('#cloudEmail').value.trim(),password=$l('#cloudPassword').value;
+      if(!email||password.length<8||!/[a-z]/i.test(password)||!/\d/.test(password)){msg.textContent='Para criar a conta, informe o e-mail e uma senha com pelo menos 8 caracteres, com letras e números.';return;}
+      alt.disabled=true;msg.textContent='Criando conta…';
+      try { const data=await authRequest('signup?redirect_to='+encodeURIComponent(returnUrl()),{email,password});
+        if(data.access_token)enter(data);
+        else msg.textContent='Conta criada. Abra o link que enviamos para o seu e-mail para ativá-la.';
+      } catch(err){msg.textContent=err.message;} finally{alt.disabled=false;}
     });
     return dlg;
   }
   async function ensureSignedIn() {
     if(!configReady()){const n=document.getElementById('dbNotice');if(n)n.textContent='Configure o Supabase em cloud-config.js antes de entrar.';return false;}
-    const s=await currentSession(); if(s){activeUser=s.user; addAccountControls(); return true;}
+    const link=await readEmailLink();
+    const s=await currentSession();
+    if(s && link?.type!=='recovery'){activeUser=s.user; addAccountControls(); return true;}
     document.querySelector('main')?.setAttribute('inert','');document.getElementById('nav')?.setAttribute('inert','');
     const d=loginDialog(); d.showModal();
+    if(s && link?.type==='recovery') d.showView('nova');
+    else if(link?.error) d.showView('entrar', link.error);
     return new Promise(resolve=>{loginWaiter=ok=>{if(ok){activeUser=readSession()?.user||null;addAccountControls();resolve(true);}else resolve(false);};});
   }
   let selectedOwner = null;

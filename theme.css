@@ -180,6 +180,10 @@ html body #cloudLogin #cloudLoginForm label{color:var(--tinta-2)}
 html body #cloudLogin #cloudLoginForm input{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha-forte)}
 html body #cloudLogin #cloudLoginForm button{min-height:42px;margin-top:6px}
 html body #cloudLogin #cloudLoginForm #cloudLoginMsg{color:var(--caneta);font-size:13px}
+html body #cloudLogin #cloudLoginForm [data-view]{display:flex;flex-direction:column;gap:4px}
+html body #cloudLogin #cloudLoginForm [data-view][hidden]{display:none}
+html body #cloudLogin #cloudLoginForm button.entry-link{align-self:flex-end;min-height:0;margin:4px 0 0;padding:2px 0;border:0;background:none;color:var(--caneta);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body #cloudLogin #cloudLoginForm button.entry-link:hover{color:var(--tinta)}
 @media(max-width:620px){html body #cloudLogin .entry-intro{border-right:0;border-bottom:1px solid var(--linha);padding:18px 24px}html body #cloudLogin #cloudLoginForm{padding:24px}}
 
 @media(max-width:760px){

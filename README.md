@@ -25,6 +25,7 @@ No modo demonstração nada é enviado para a internet: os dados ficam no `local
 - **Comprovantes:** anexos com leitura automática de PDF e imagem (OCR) no próprio navegador.
 - **Conta conjunta:** convite por e-mail confirmado para o casal compartilhar os mesmos dados.
 - **Backup:** exportação e importação em JSON e CSV.
+- **Acesso:** cadastro com confirmação de e-mail, recuperação de senha e mensagens em português.
 
 ## Arquitetura
 
@@ -59,6 +60,7 @@ O `cloud-config.js` está no `.gitignore` e nunca deve ser versionado.
 ## Documentação
 
 - [Análise de mercado e revisão das regras de cálculo](docs/ANALISE_MERCADO_E_REGRAS.md)
+- [E-mails e configurações de autenticação](docs/EMAILS_E_AUTENTICACAO.md)
 
 ## Estrutura
 
