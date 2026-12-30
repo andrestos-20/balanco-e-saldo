@@ -201,3 +201,31 @@ html body #cloudLogin #cloudLoginForm button.entry-link:hover{color:var(--tinta)
   html body #rail{box-shadow:0 20px 50px rgba(27,37,64,.18)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Pagamento dos contratos: mês atual e próximos 3 meses */
+html body #contractPay{padding:18px 20px}
+html body #contractPay .cp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+html body #contractPay .cp-head h3{margin:0}
+html body #contractPay .cp-head .muted{font-size:12px}
+html body #contractPay .cp-grid{display:grid;grid-template-columns:minmax(200px,1fr) minmax(260px,1.4fr);gap:28px;align-items:end}
+html body #contractPay .cp-now{display:flex;flex-direction:column;gap:6px}
+html body #contractPay .cp-now .muted{font-size:13px}
+html body #contractPay .cp-total{font-family:var(--num);font-size:30px;font-weight:600;color:var(--tinta);line-height:1.1;font-variant-numeric:tabular-nums}
+html body #contractPay .cp-bar{height:6px;border-radius:3px;background:var(--pendente-suave);overflow:hidden}
+html body #contractPay .cp-bar i{display:block;height:100%;background:var(--pago);border-radius:3px}
+html body #contractPay .cp-split{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+html body #contractPay .cp-split .ok{color:var(--pago)}
+html body #contractPay .cp-split .warn{color:var(--pendente)}
+html body #contractPay .cp-next{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+html body #contractPay .cp-col{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+html body #contractPay .cp-track{width:28px;height:64px;display:flex;align-items:flex-end;background:var(--papel);border-radius:4px;overflow:hidden;margin-bottom:4px}
+html body #contractPay .cp-track i{display:block;width:100%;background:var(--linha-forte);border-radius:4px 4px 0 0}
+html body #contractPay .cp-col.cur .cp-track i{background:var(--caneta)}
+html body #contractPay .cp-m{font-size:12px;color:var(--tinta-2);text-transform:capitalize}
+html body #contractPay .cp-v{font-family:var(--num);font-size:14px;font-weight:600;color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #contractPay .cp-delta{font-size:11.5px;color:var(--tinta-3);white-space:nowrap}
+html body #contractPay .cp-delta.down{color:var(--pago)}
+html body #contractPay .cp-delta.up{color:var(--atraso)}
+html body #contractPay .cp-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--linha);font-size:13px;color:var(--tinta-2)}
+html body #contractPay .cp-foot b{color:var(--pago);font-weight:600}
+@media(max-width:620px){html body #contractPay .cp-grid{grid-template-columns:1fr;gap:18px}html body #contractPay .cp-v{font-size:12.5px}}

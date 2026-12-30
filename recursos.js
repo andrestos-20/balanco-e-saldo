@@ -171,6 +171,64 @@
   renderCredits = function () { baseRenderCredits(); drawLinkBox(); };
   const baseRender = render;
   render = function () { baseRender(); drawLinkBox(); };
+  /* ---------- 4. Pagamento dos contratos: mês atual e próximos 3 meses ----------
+     Só soma as parcelas já existentes por mês de vencimento. Contrato sem parcelas
+     vinculadas entra pela parcela média (valor / n) e é marcado como estimado. */
+  const payBox = el('div', {id: 'contractPay', className: 'panel'});
+  const tabsBar = $('credito').querySelector('.executive-tabs');
+  if (tabsBar) tabsBar.after(payBox); else $('contracts').closest('.panel').before(payBox);
+
+  function contractMonth(k) {
+    let total = 0, paid = 0, estimado = false;
+    const encerram = [];
+    for (const c of creditos) {
+      if (!c) continue;
+      const rows = dados.filter(r => String(r.contratoId || '') === String(c.id));
+      if (rows.length) {
+        const mes = rows.filter(r => monthKey(r.vencimento) === k);
+        total += sum(mes); paid += sum(mes.filter(r => r.pagamento));
+        const last = rows.map(r => monthKey(r.vencimento)).sort().pop();
+        if (mes.length && last === k) encerram.push(c.debito || c.banco || 'Contrato ' + c.id);
+      } else if (validDate(c.primeira) && validDate(c.ultima) && Number(c.n) > 0 && monthKey(c.primeira) <= k && k <= monthKey(c.ultima)) {
+        total += Number(c.valor) / Number(c.n); estimado = true;
+        if (monthKey(c.ultima) === k) encerram.push(c.debito || c.banco || 'Contrato ' + c.id);
+      }
+    }
+    return {k, total, paid, open: Math.max(0, total - paid), estimado, encerram};
+  }
+  const short = k => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1).toLocaleDateString('pt-BR', {month: 'short'}).replace('.', '');
+  function drawContractPay() {
+    const meses = [0, 1, 2, 3].map(n => contractMonth(startMonth(n))), [atual, ...prox] = meses;
+    if (!meses.some(m => m.total > 0)) { payBox.hidden = true; return; }
+    payBox.hidden = false;
+    const max = Math.max(...meses.map(m => m.total), 1), pct = atual.total ? Math.round(atual.paid / atual.total * 100) : 0;
+    const queda = atual.total - prox[2].total, quedaPct = atual.total ? Math.round(queda / atual.total * 100) : 0;
+    const delta = m => {
+      const d = m.total - atual.total;
+      if (Math.abs(d) < 0.005) return '<span class="cp-delta">igual</span>';
+      return `<span class="cp-delta ${d < 0 ? 'down' : 'up'}">${d < 0 ? '▼' : '▲'} ${money(Math.abs(d))}</span>`;
+    };
+    const fins = meses.flatMap(m => m.encerram.map(n => `${safe(n)} (${short(m.k)})`));
+    payBox.innerHTML = `
+      <div class="cp-head"><h3>Pagamento dos contratos</h3>${meses.some(m => m.estimado) ? '<span class="muted">inclui estimativa de contratos sem parcelas vinculadas</span>' : ''}</div>
+      <div class="cp-grid">
+        <div class="cp-now">
+          <span class="muted">${safe(monthLabel(atual.k).replace(/^./, c => c.toUpperCase()))}</span>
+          <strong class="cp-total">${money(atual.total)}</strong>
+          <div class="cp-bar" role="img" aria-label="${pct}% pago"><i style="width:${pct}%"></i></div>
+          <div class="cp-split"><span class="ok">${money(atual.paid)} pago</span><span class="${atual.open ? 'warn' : 'ok'}">${money(atual.open)} a pagar</span></div>
+        </div>
+        <div class="cp-next">
+          ${meses.map((m, i) => `<div class="cp-col${i ? '' : ' cur'}"><div class="cp-track"><i style="height:${Math.round(m.total / max * 100)}%"></i></div><span class="cp-m">${short(m.k)}</span><span class="cp-v">${money(m.total)}</span>${i ? delta(m) : '<span class="cp-delta">atual</span>'}</div>`).join('')}
+        </div>
+      </div>
+      <p class="cp-foot">${queda > 0.005 ? `Em 3 meses a parcela mensal cai <b>${money(queda)}</b> (${quedaPct}%).` : queda < -0.005 ? `Em 3 meses a parcela mensal sobe <b>${money(-queda)}</b>.` : 'Nos próximos 3 meses a parcela mensal fica igual.'}${fins.length ? ' Terminam: ' + fins.join(', ') + '.' : ''}</p>`;
+  }
+  const baseCredits2 = renderCredits;
+  renderCredits = function () { baseCredits2(); drawContractPay(); };
+  const baseRender2 = render;
+  render = function () { baseRender2(); drawContractPay(); };
+
   // Se os dados já carregaram antes deste arquivo, desenha agora.
-  if (revision !== null) { drawInvoices(); drawLinkBox(); }
+  if (revision !== null) { drawInvoices(); drawLinkBox(); drawContractPay(); }
 })();
