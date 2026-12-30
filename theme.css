@@ -229,3 +229,7 @@ html body #contractPay .cp-delta.up{color:var(--atraso)}
 html body #contractPay .cp-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--linha);font-size:13px;color:var(--tinta-2)}
 html body #contractPay .cp-foot b{color:var(--pago);font-weight:600}
 @media(max-width:620px){html body #contractPay .cp-grid{grid-template-columns:1fr;gap:18px}html body #contractPay .cp-v{font-size:12.5px}}
+
+/* Empréstimo recebido no mês: mostrado à parte, fora do Resultado do mês */
+html body .card .card-note{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--tinta-2)}
+html body .card .card-note[hidden]{display:none}
