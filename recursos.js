@@ -123,7 +123,8 @@
     }
     return items;
   }
-  const unlinked = () => creditos.filter(c => c && Number(c.n) > 0 && Number(c.valor) > 0 && validDate(c.primeira) && !dados.some(r => String(r.contratoId || '') === String(c.id)));
+  // Contratos pagos por um débito conjunto (pagaContratos) ficam fora do vínculo automático, para não criar parcelas em dobro.
+  const unlinked = () => creditos.filter(c => c && Number(c.n) > 0 && Number(c.valor) > 0 && validDate(c.primeira) && !dados.some(r => String(r.contratoId || '') === String(c.id) || String(r.pagaContratos || '').split(',').includes(String(c.id))));
   const linkBox = el('div', {id: 'contractLink'});
   $('contracts').before(linkBox);
   function drawLinkBox() {
@@ -173,14 +174,24 @@
   render = function () { baseRender(); drawLinkBox(); };
   /* ---------- 4. Pagamento dos contratos: mês atual e próximos 3 meses ----------
      Só soma as parcelas já existentes por mês de vencimento. Contrato sem parcelas
-     vinculadas entra pela parcela média (valor / n) e é marcado como estimado. */
+     vinculadas entra pela parcela média (valor / n) e é marcado como estimado.
+     Um lançamento pode ser marcado como pagamento conjunto de vários contratos
+     (campo pagaContratos = "id1,id2"): as parcelas estimadas desses contratos no
+     mês do lançamento passam a contar como pagas quando ele tem baixa. */
   const payBox = el('div', {id: 'contractPay', className: 'panel'});
   const tabsBar = $('credito').querySelector('.executive-tabs');
   if (tabsBar) tabsBar.after(payBox); else $('contracts').closest('.panel').before(payBox);
 
+  const cName = c => c.debito || c.banco || 'Contrato ' + c.id;
+  const isLinked = c => dados.some(r => String(r.contratoId || '') === String(c.id));
+  const estimatedIn = k => creditos.filter(c => c && !isLinked(c) && validDate(c.primeira) && validDate(c.ultima) && Number(c.n) > 0 && monthKey(c.primeira) <= k && k <= monthKey(c.ultima));
+  const jointIds = r => String(r.pagaContratos || '').split(',').filter(Boolean);
+  const jointIn = k => dados.filter(r => r.pagaContratos && monthKey(r.vencimento) === k);
+
   function contractMonth(k) {
     let total = 0, paid = 0, estimado = false;
-    const encerram = [];
+    const encerram = [], joint = jointIn(k), covered = new Map();
+    for (const r of joint) for (const id of jointIds(r)) covered.set(id, r);
     for (const c of creditos) {
       if (!c) continue;
       const rows = dados.filter(r => String(r.contratoId || '') === String(c.id));
@@ -188,13 +199,16 @@
         const mes = rows.filter(r => monthKey(r.vencimento) === k);
         total += sum(mes); paid += sum(mes.filter(r => r.pagamento));
         const last = rows.map(r => monthKey(r.vencimento)).sort().pop();
-        if (mes.length && last === k) encerram.push(c.debito || c.banco || 'Contrato ' + c.id);
-      } else if (validDate(c.primeira) && validDate(c.ultima) && Number(c.n) > 0 && monthKey(c.primeira) <= k && k <= monthKey(c.ultima)) {
-        total += Number(c.valor) / Number(c.n); estimado = true;
-        if (monthKey(c.ultima) === k) encerram.push(c.debito || c.banco || 'Contrato ' + c.id);
+        if (mes.length && last === k) encerram.push(cName(c));
       }
     }
-    return {k, total, paid, open: Math.max(0, total - paid), estimado, encerram};
+    for (const c of estimatedIn(k)) {
+      const v = Number(c.valor) / Number(c.n), r = covered.get(String(c.id));
+      total += v;
+      if (r) { if (r.pagamento) paid += v; } else estimado = true;
+      if (monthKey(c.ultima) === k) encerram.push(cName(c));
+    }
+    return {k, total, paid, open: Math.max(0, total - paid), estimado, encerram, joint, semVinculo: estimatedIn(k).filter(c => !covered.has(String(c.id)))};
   }
   const short = k => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1).toLocaleDateString('pt-BR', {month: 'short'}).replace('.', '');
   function drawContractPay() {
@@ -209,6 +223,8 @@
       return `<span class="cp-delta ${d < 0 ? 'down' : 'up'}">${d < 0 ? '▼' : '▲'} ${money(Math.abs(d))}</span>`;
     };
     const fins = meses.flatMap(m => m.encerram.map(n => `${safe(n)} (${short(m.k)})`));
+    const jointLine = atual.joint.map(r => `<span class="cp-joint">Pagamento conjunto: <b>${safe(r.descricao)}</b> · ${money(Number(r.valor))} · ${r.pagamento ? 'pago em ' + brDate(r.pagamento) : 'em aberto'} <button type="button" class="cp-link" data-unjoint="${safe(r.id)}">Desfazer</button></span>`).join('');
+    const pend = meses.some(m => m.semVinculo.length);
     payBox.innerHTML = `
       <div class="cp-head"><h3>Pagamento dos contratos</h3>${meses.some(m => m.estimado) ? '<span class="muted">inclui estimativa de contratos sem parcelas vinculadas</span>' : ''}</div>
       <div class="cp-grid">
@@ -222,8 +238,64 @@
           ${meses.map((m, i) => `<div class="cp-col${i ? '' : ' cur'}"><div class="cp-track"><i style="height:${Math.round(m.total / max * 100)}%"></i></div><span class="cp-m">${short(m.k)}</span><span class="cp-v">${money(m.total)}</span>${i ? delta(m) : '<span class="cp-delta">atual</span>'}</div>`).join('')}
         </div>
       </div>
-      <p class="cp-foot">${queda > 0.005 ? `Em 3 meses a parcela mensal cai <b>${money(queda)}</b> (${quedaPct}%).` : queda < -0.005 ? `Em 3 meses a parcela mensal sobe <b>${money(-queda)}</b>.` : 'Nos próximos 3 meses a parcela mensal fica igual.'}${fins.length ? ' Terminam: ' + fins.join(', ') + '.' : ''}</p>`;
+      ${jointLine || pend ? `<div class="cp-joints">${jointLine}${pend ? '<button type="button" id="cpJointBtn">Informar pagamento conjunto</button>' : ''}</div>` : ''}
+      <p class="cp-foot">${queda > 0.005 ? `Em 3 meses a parcela mensal cai <b>${money(queda)}</b> (${quedaPct}%).` : queda < -0.005 ? `Em 3 meses a parcela mensal sobe <b>${money(-queda)}</b>.` : 'Nos próximos 3 meses a parcela mensal fica igual.'}${fins.length ? ' Última parcela: ' + fins.join(', ') + '.' : ''}</p>`;
+    const jb = payBox.querySelector('#cpJointBtn'); if (jb) jb.onclick = () => openJoint(meses.find(m => m.semVinculo.length).k);
+    payBox.querySelectorAll('[data-unjoint]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.unjoint;
+      if (!confirm('Desfazer o vínculo deste lançamento com os contratos? O lançamento não é alterado de outra forma.')) return;
+      await commit(() => { const r = dados.find(x => x.id === id); if (r) delete r.pagaContratos; });
+    });
   }
+
+  /* Diálogo: escolher o lançamento que paga vários contratos de uma vez. */
+  const jdlg = el('dialog', {id: 'jointDialog'});
+  jdlg.innerHTML = `<form id="jointForm"><h3>Pagamento conjunto dos contratos</h3>
+    <p class="muted">Use quando um único débito paga as parcelas de vários contratos. O lançamento não muda de valor nem de data; só passa a contar como pagamento desses contratos no quadro.</p>
+    <label for="jointMonth">Mês</label><select id="jointMonth"></select>
+    <label for="jointRec">Lançamento que pagou</label><select id="jointRec" required></select>
+    <fieldset id="jointList"><legend>Contratos pagos por ele</legend></fieldset>
+    <p id="jointSum" class="muted"></p>
+    <label class="cp-check" id="jointRepeatRow"><input type="checkbox" id="jointRepeat" checked> Aplicar também aos meses seguintes deste lançamento recorrente</label>
+    <div class="actions"><button class="primary" type="submit">Vincular pagamento</button> <button type="button" id="jointCancel">Cancelar</button></div></form>`;
+  document.body.append(jdlg);
+  const jm = jdlg.querySelector('#jointMonth'), jr = jdlg.querySelector('#jointRec'), jl = jdlg.querySelector('#jointList'), js = jdlg.querySelector('#jointSum'), jRepRow = jdlg.querySelector('#jointRepeatRow');
+  jdlg.querySelector('#jointCancel').onclick = () => jdlg.close();
+
+  function fillJoint() {
+    const k = jm.value, contracts = estimatedIn(k), est = contracts.reduce((s, c) => s + Number(c.valor) / Number(c.n), 0);
+    const cands = dados.filter(r => ['Despesa', 'Pagamento de empréstimo'].includes(r.tipo) && !r.contratoId && monthKey(r.vencimento) === k)
+      .sort((a, b) => Math.abs(Number(a.valor) - est) - Math.abs(Number(b.valor) - est));
+    jr.innerHTML = cands.length ? cands.map(r => `<option value="${safe(r.id)}">${safe(r.descricao)} · ${money(Number(r.valor))} · venc. ${brDate(r.vencimento)}${r.pagamento ? ' · pago' : ''}</option>`).join('') : '<option value="">Nenhuma despesa neste mês</option>';
+    jl.innerHTML = '<legend>Contratos pagos por ele</legend>' + contracts.map(c => `<label class="cp-check"><input type="checkbox" value="${safe(c.id)}" checked> ${safe(cName(c))} · ${money(Number(c.valor) / Number(c.n))}</label>`).join('');
+    updJoint();
+  }
+  function updJoint() {
+    const r = dados.find(x => x.id === jr.value), ids = [...jl.querySelectorAll('input:checked')].map(i => i.value);
+    const s = creditos.filter(c => ids.includes(String(c.id))).reduce((t, c) => t + Number(c.valor) / Number(c.n), 0);
+    js.textContent = r ? `Parcelas marcadas: ${money(s)} · lançamento: ${money(Number(r.valor))}${Math.abs(s - Number(r.valor)) > 0.01 ? ' (valores diferentes; confira)' : ' (valores iguais)'}` : '';
+    jRepRow.hidden = !(r && r.grupo);
+  }
+  jm.onchange = fillJoint; jr.onchange = updJoint; jl.onchange = updJoint;
+  function openJoint(k) {
+    jm.innerHTML = [0, 1, 2, 3].map(n => startMonth(n)).map(m => `<option value="${m}">${safe(monthLabel(m))}</option>`).join('');
+    jm.value = k; fillJoint(); jdlg.showModal();
+  }
+  jdlg.querySelector('#jointForm').onsubmit = async e => {
+    e.preventDefault();
+    const id = jr.value, ids = [...jl.querySelectorAll('input:checked')].map(i => i.value);
+    if (!id) return alert('Escolha o lançamento que pagou os contratos.');
+    if (!ids.length) return alert('Marque pelo menos um contrato.');
+    const base = dados.find(x => x.id === id); if (!base) return;
+    const repeat = base.grupo && jdlg.querySelector('#jointRepeat').checked, from = monthKey(base.vencimento);
+    const ok = await commit(() => {
+      for (const r of dados) {
+        if (r.id === id || (repeat && r.grupo === base.grupo && monthKey(r.vencimento) > from)) r.pagaContratos = ids.join(',');
+      }
+    });
+    if (ok) jdlg.close();
+  };
+
   const baseCredits2 = renderCredits;
   renderCredits = function () { baseCredits2(); drawContractPay(); };
   const baseRender2 = render;

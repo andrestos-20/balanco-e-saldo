@@ -233,3 +233,15 @@ html body #contractPay .cp-foot b{color:var(--pago);font-weight:600}
 /* Empréstimo recebido no mês: mostrado à parte, fora do Resultado do mês */
 html body .card .card-note{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--tinta-2)}
 html body .card .card-note[hidden]{display:none}
+
+/* Pagamento conjunto de contratos */
+html body #contractPay .cp-joints{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:13px;color:var(--tinta-2)}
+html body #contractPay .cp-joint b{color:var(--tinta);font-weight:600}
+html body #contractPay .cp-link{min-height:0;margin-left:6px;padding:0;border:0;background:none;color:var(--caneta);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body #jointDialog{width:min(560px,94vw);max-height:90dvh;overflow:auto}
+html body #jointForm{display:flex;flex-direction:column;gap:6px}
+html body #jointList{border:1px solid var(--linha);border-radius:8px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+html body #jointList legend{font-size:13px;color:var(--tinta-2);padding:0 4px}
+html body .cp-check{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}
+html body .cp-check[hidden]{display:none}
+html body .cp-check input{width:auto;min-height:0;margin:0}

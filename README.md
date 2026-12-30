@@ -20,7 +20,7 @@ No modo demonstração nada é enviado para a internet: os dados ficam no `local
 - **Evolução financeira:** comparação entre meses, despesas por categoria e por quinzena.
 - **Lançamentos:** despesas, receitas, investimentos, empréstimos, parcelas e lançamentos mensais recorrentes, com baixa de pagamento.
 - **Cartões de crédito:** cálculo do ciclo de fatura (fechamento e vencimento), pagamento da fatura inteira em um clique e limite comprometido com parcelas futuras.
-- **Contratos de crédito:** financiamentos e empréstimos com geração de parcelas, vínculo de lançamentos já existentes (com prévia) e resumo do pagamento do mês com a queda prevista nos próximos 3 meses.
+- **Contratos de crédito:** financiamentos e empréstimos com geração de parcelas, vínculo de lançamentos já existentes (com prévia), resumo do pagamento do mês com a queda prevista nos próximos 3 meses e pagamento conjunto (um débito que quita vários contratos).
 - **Planejamento de crédito:** simulador de compra e lista de desejos com espera de 48 horas.
 - **Comprovantes:** anexos com leitura automática de PDF e imagem (OCR) no próprio navegador.
 - **Conta conjunta:** convite por e-mail confirmado para o casal compartilhar os mesmos dados.
