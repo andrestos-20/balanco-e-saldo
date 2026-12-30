@@ -18,9 +18,9 @@ No modo demonstração nada é enviado para a internet: os dados ficam no `local
 
 - **Posição do mês:** receitas recebidas, despesas pagas, resultado e o que falta pagar até o fim do mês.
 - **Evolução financeira:** comparação entre meses, despesas por categoria e por quinzena.
-- **Lançamentos:** despesas, receitas, investimentos, empréstimos e parcelas, com baixa de pagamento.
-- **Cartões de crédito:** cálculo do ciclo de fatura (fechamento e vencimento), limite comprometido com parcelas futuras.
-- **Contratos de crédito:** financiamentos e empréstimos com geração de parcelas.
+- **Lançamentos:** despesas, receitas, investimentos, empréstimos, parcelas e lançamentos mensais recorrentes, com baixa de pagamento.
+- **Cartões de crédito:** cálculo do ciclo de fatura (fechamento e vencimento), pagamento da fatura inteira em um clique e limite comprometido com parcelas futuras.
+- **Contratos de crédito:** financiamentos e empréstimos com geração de parcelas e vínculo de lançamentos já existentes, com prévia antes de aplicar.
 - **Planejamento de crédito:** simulador de compra e lista de desejos com espera de 48 horas.
 - **Comprovantes:** anexos com leitura automática de PDF e imagem (OCR) no próprio navegador.
 - **Conta conjunta:** convite por e-mail confirmado para o casal compartilhar os mesmos dados.
@@ -68,6 +68,7 @@ O `cloud-config.js` está no `.gitignore` e nunca deve ser versionado.
 index.html                 app completo (interface, regras e bibliotecas embutidas)
 cloud-adapter.js           login, sincronização e conta conjunta com o Supabase
 demo-adapter.js            modo demonstração com dados fictícios (?demo)
+recursos.js                pagar fatura, lançamentos recorrentes e vínculo de contratos
 theme.css                  tema visual
 logo.svg                   marca
 cloud-config.example.js    modelo de configuração

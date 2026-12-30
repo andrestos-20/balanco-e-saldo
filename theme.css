@@ -181,6 +181,12 @@ html body #cloudLogin #cloudLoginForm input{background:var(--superficie);color:v
 html body #cloudLogin #cloudLoginForm button{min-height:42px;margin-top:6px}
 html body #cloudLogin #cloudLoginForm #cloudLoginMsg{color:var(--caneta);font-size:13px}
 html body #cloudLogin #cloudLoginForm [data-view]{display:flex;flex-direction:column;gap:4px}
+/* Etapa B: faturas, recorrência e vínculo de contratos */
+html body .invoice-sep{border:0;border-top:1px solid var(--linha);margin:22px 0 18px}
+html body #invoiceDialog,html body #linkDialog{width:min(720px,94vw);max-height:90dvh;overflow:auto}
+html body #invoiceForm{display:flex;flex-direction:column;gap:6px}
+html body #invoiceItems table{margin:6px 0 10px}
+html body #contractLink .notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 html body #cloudLogin #cloudLoginForm [data-view][hidden]{display:none}
 html body #cloudLogin #cloudLoginForm button.entry-link{align-self:flex-end;min-height:0;margin:4px 0 0;padding:2px 0;border:0;background:none;color:var(--caneta);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html body #cloudLogin #cloudLoginForm button.entry-link:hover{color:var(--tinta)}
